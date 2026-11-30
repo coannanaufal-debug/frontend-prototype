@@ -1,13 +1,20 @@
 // src/components/AISummaryDrawer.tsx
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { Paper } from '../types'
+import { AISummary, Paper } from '../types'
 import { AI_SUMMARIES } from '../data/mockPapers'
 
 interface AISummaryDrawerProps {
   paper: Paper | null
   isOpen: boolean
   onClose: () => void
+}
+
+const GENERIC_SUMMARY: AISummary = {
+  background: 'Ringkasan otomatis untuk jurnal ini belum dihasilkan secara manual. Sistem akan menganalisis masalah penelitian, keterbatasan studi sebelumnya, dan novelty yang ditawarkan.',
+  method: 'Analisis pendekatan kuantitatif atau kualitatif berbasis parameter riset yang diekstrak dari bagian metodologi.',
+  results: 'Temuan utama dan implikasi teoretis serta praktis dari riset yang dipublikasikan.',
+  keywords: ['Ringkasan', 'Academic Insights', 'Machine Generated'],
 }
 
 function CloseIcon() {
@@ -18,28 +25,76 @@ function CloseIcon() {
   )
 }
 
+function isSummary(value: unknown): value is AISummary {
+  if (!value || typeof value !== 'object') return false
+  const summary = value as Partial<AISummary>
+  return (
+    typeof summary.background === 'string' &&
+    typeof summary.method === 'string' &&
+    typeof summary.results === 'string' &&
+    Array.isArray(summary.keywords) &&
+    summary.keywords.every((keyword) => typeof keyword === 'string')
+  )
+}
+
 export default function AISummaryDrawer({ paper, isOpen, onClose }: AISummaryDrawerProps) {
   const [loading, setLoading] = useState(true)
+  const [summary, setSummary] = useState<AISummary | null>(null)
+  const [usingLocal, setUsingLocal] = useState(false)
   const reduce = useReducedMotion()
 
   useEffect(() => {
-    if (!isOpen || !paper || reduce) {
+    if (!isOpen || !paper) return
+
+    const controller = new AbortController()
+    let active = true
+    const localSummary = AI_SUMMARIES[paper.id] ?? GENERIC_SUMMARY
+
+    setSummary(null)
+    setUsingLocal(false)
+    if (reduce) {
+      // Reduced motion keeps the original behavior: no loading skeleton.
+      setSummary(localSummary)
+      setUsingLocal(true)
       setLoading(false)
-      return
+    } else {
+      setLoading(true)
     }
-    setLoading(true)
-    const timer = setTimeout(() => setLoading(false), 720)
-    return () => clearTimeout(timer)
+
+    fetch('/api/summaries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ paper }),
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Summary unavailable')
+        const body: unknown = await response.json()
+        if (!isSummary(body)) throw new Error('Unexpected summary payload')
+        return body
+      })
+      .then((result) => {
+        if (!active) return
+        setSummary(result)
+        setUsingLocal(false)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (!active) return
+        setSummary(localSummary)
+        setUsingLocal(true)
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
   }, [isOpen, paper?.id, reduce])
 
   if (!isOpen || !paper) return null
 
-  const summary = AI_SUMMARIES[paper.id] || {
-    background: 'Ringkasan otomatis untuk jurnal ini belum dihasilkan secara manual. Sistem akan menganalisis masalah penelitian, keterbatasan studi sebelumnya, dan novelty yang ditawarkan.',
-    method: 'Analisis pendekatan kuantitatif atau kualitatif berbasis parameter riset yang diekstrak dari bagian metodologi.',
-    results: 'Temuan utama dan implikasi teoretis serta praktis dari riset yang dipublikasikan.',
-    keywords: ['Ringkasan', 'Academic Insights', 'Machine Generated'],
-  }
+  const displayed = summary ?? AI_SUMMARIES[paper.id] ?? GENERIC_SUMMARY
 
   return (
     <motion.div
@@ -109,25 +164,29 @@ export default function AISummaryDrawer({ paper, isOpen, onClose }: AISummaryDra
             </div>
           ) : (
             <>
+              {usingLocal && (
+                <p className="text-[11px] text-slate-400">Ringkasan lokal</p>
+              )}
+
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-700">Latar Belakang</h4>
-                <p className="text-sm leading-relaxed text-slate-700">{summary.background}</p>
+                <p className="text-sm leading-relaxed text-slate-700">{displayed.background}</p>
               </div>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-700">Metode Penelitian</h4>
-                <p className="text-sm leading-relaxed text-slate-700">{summary.method}</p>
+                <p className="text-sm leading-relaxed text-slate-700">{displayed.method}</p>
               </div>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-700">Hasil Penelitian</h4>
-                <p className="text-sm leading-relaxed text-slate-700">{summary.results}</p>
+                <p className="text-sm leading-relaxed text-slate-700">{displayed.results}</p>
               </div>
 
               <div>
                 <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Kata Kunci</h4>
                 <div className="flex flex-wrap gap-1.5">
-                  {summary.keywords.map((keyword, i) => (
+                  {displayed.keywords.map((keyword, i) => (
                     <span
                       key={i}
                       className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"

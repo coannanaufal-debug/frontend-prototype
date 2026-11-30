@@ -16,7 +16,7 @@ const ENDPOINT = 'https://export.arxiv.org/api/query'
 const USER_AGENT =
   'JurnalRakAggregator/1.0 (academic paper aggregation prototype; contact: admin@jurnarak.local)'
 const TIMEOUT_MS = 6_000
-const MAX_RESULTS = 50
+const MAX_RESULTS = 100
 const MIN_INTERVAL_MS = 3_000
 
 let nextAllowedAt = 0

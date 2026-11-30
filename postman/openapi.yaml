@@ -115,7 +115,7 @@ paths:
                         citations: 142
                         publisher: IEEE
                     meta:
-                      total: 12
+                      total: 24
                       page: 1
                       limit: 2
                       sourceStatus:
@@ -132,7 +132,7 @@ paths:
                   value:
                     data: []
                     meta:
-                      total: 11
+                      total: 22
                       page: 1
                       limit: 20
                       sourceStatus:
@@ -227,28 +227,28 @@ paths:
                 data:
                   - id: all
                     label: Semua Sumber
-                    count: 12
+                    count: 24
                   - id: Scopus
                     label: Scopus
-                    count: 3
+                    count: 7
                   - id: Sinta
                     label: Sinta
-                    count: 5
+                    count: 10
                   - id: DOAJ
                     label: DOAJ
-                    count: 6
+                    count: 13
                   - id: Google Scholar
                     label: Google Scholar
-                    count: 3
+                    count: 7
                   - id: Crossref
                     label: Crossref
-                    count: 6
+                    count: 14
                   - id: Europe PMC
                     label: Europe PMC
-                    count: 2
+                    count: 5
                   - id: arXiv
                     label: arXiv
-                    count: 2
+                    count: 4
         '502':
           description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
           content:
@@ -274,19 +274,19 @@ paths:
                 data:
                   - id: all
                     label: Semua
-                    count: 12
+                    count: 24
                   - id: teknik-ti
                     label: Teknik & TI
-                    count: 3
+                    count: 6
                   - id: manajemen
                     label: Manajemen
-                    count: 3
+                    count: 6
                   - id: sosial-hi
                     label: Sosial & Humaniora
-                    count: 2
+                    count: 5
                   - id: kesehatan
                     label: Kesehatan
-                    count: 4
+                    count: 7
         '502':
           description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
           content:

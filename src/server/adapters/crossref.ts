@@ -14,7 +14,7 @@ const ENDPOINT = 'https://api.crossref.org/works'
 const USER_AGENT =
   'JurnalRakAggregator/1.0 (academic paper aggregation prototype; contact: admin@jurnarak.local)'
 const TIMEOUT_MS = 6_000
-const ROWS = 50
+const ROWS = 100
 const SELECT = [
   'DOI',
   'title',

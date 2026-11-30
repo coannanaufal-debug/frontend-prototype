@@ -13,7 +13,7 @@ const ENDPOINT = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search'
 const USER_AGENT =
   'JurnalRakAggregator/1.0 (academic paper aggregation prototype; contact: admin@jurnarak.local)'
 const TIMEOUT_MS = 6_000
-const PAGE_SIZE = 50
+const PAGE_SIZE = 100
 
 function escapeQuery(value: string): string {
   return value.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim()

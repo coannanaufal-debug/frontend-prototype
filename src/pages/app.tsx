@@ -12,10 +12,12 @@ import PaperDetail from '../components/PaperDetail'
 import CitationModal from '../components/CitationModal'
 import AISummaryDrawer from '../components/AISummaryDrawer'
 import SaveToFolderModal from '../components/SaveToFolderModal'
+import AuthModal from '../components/AuthModal'
 import { MOCK_PAPERS, CATEGORIES, SOURCES } from '../data/mockPapers'
 import { MOCK_FOLDERS } from '../data/mockFolders'
 import { usePapers } from '../hooks/usePapers'
-import { Paper, Category, Source, ReadingFolder } from '../types'
+import { useFolders } from '../hooks/useFolders'
+import { Paper, Category, Source } from '../types'
 
 export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
@@ -25,7 +27,7 @@ export default function Home() {
   const [activeSource, setActiveSource] = useState<Source | 'all'>('all')
   const [openAccessOnly, setOpenAccessOnly] = useState(false)
   const [activePaper, setActivePaper] = useState<Paper | null>(null)
-  const [folders, setFolders] = useState<ReadingFolder[]>(MOCK_FOLDERS)
+  const { folders, createFolder, addPaperToFolder } = useFolders()
   const [activeFolder, setActiveFolder] = useState<string | null>(null)
 
   const { papers, meta, loading, usingFallback, degraded } = usePapers({
@@ -41,6 +43,7 @@ export default function Home() {
   const [citationOpen, setCitationOpen] = useState(false)
   const [summaryOpen, setSummaryOpen] = useState(false)
   const [saveModalOpen, setSaveModalOpen] = useState(false)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
 
   // Deep link from the landing page's 3D cards: /app?paper=p1
   const router = useRouter()
@@ -101,6 +104,7 @@ export default function Home() {
         setSaveModalOpen(false)
         setDetailOpen(false)
         setSidebarMobileOpen(false)
+        setAuthModalOpen(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -153,24 +157,12 @@ export default function Home() {
   }, [papers, usingFallback, query, activeCategory, activeSource, openAccessOnly, activeFolder, folders])
 
   const handleCreateFolder = (name: string) => {
-    const newFolder: ReadingFolder = {
-      id: `f${Date.now()}`,
-      name,
-      paperIds: [],
-      createdAt: new Date().toISOString().split('T')[0],
-    }
-    setFolders((prev) => [...prev, newFolder])
+    createFolder(name)
   }
 
   const handleSaveToFolder = (folderId: string) => {
     if (!activePaper) return
-    setFolders((prev) =>
-      prev.map((f) =>
-        f.id === folderId && !f.paperIds.includes(activePaper.id)
-          ? { ...f, paperIds: [...f.paperIds, activePaper.id] }
-          : f
-      )
-    )
+    addPaperToFolder(folderId, activePaper.id)
     setSaveModalOpen(false)
     flashToast('Jurnal disimpan ke pustaka')
   }
@@ -226,6 +218,7 @@ export default function Home() {
         onCreateFolder={handleCreateFolder}
         mobileOpen={sidebarMobileOpen}
         onMobileClose={() => setSidebarMobileOpen(false)}
+        onOpenAuth={() => setAuthModalOpen(true)}
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
@@ -329,6 +322,7 @@ export default function Home() {
       {saveModalOpen && (
         <SaveToFolderModal folders={folders} onSave={handleSaveToFolder} onClose={() => setSaveModalOpen(false)} />
       )}
+      {authModalOpen && <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />}
       <Toast message={toast} />
     </div>
   )

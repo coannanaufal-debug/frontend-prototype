@@ -102,7 +102,7 @@ requests:
                   }
                 ],
                 "meta": {
-                  "total": 12,
+                  "total": 24,
                   "page": 1,
                   "limit": 1,
                   "sourceStatus": {
@@ -150,10 +150,38 @@ requests:
                     "abstract": "Penelitian ini menganalisis 3.840 unggahan media sosial terkait banjir di Jakarta selama periode 2023-2024 menggunakan analisis framing dan analisis sentimen. Temuan menunjukkan dominasi narasi individual-responsibel (42%) dibandingkan narasi struktural (28%), yang berkorelasi dengan rendahnya dukungan publik terhadap kebijakan mitigasi struktural.",
                     "citations": 41,
                     "publisher": "Universitas Gadjah Mada"
+                  },
+                  {
+                    "id": "p16",
+                    "title": "Politik Pengakuan dan Revitalisasi Bahasa Daerah di Indonesia Pasca-Undang-Undang Bahasa 2024",
+                    "authors": ["Dr. Putu Ayu Saraswati", "I Made Sudarma", "Nurul Fadhilah"],
+                    "year": 2026,
+                    "journal": "Jurnal Antropologi: Isu-Isu Sosial Budaya",
+                    "doi": "10.25077/jantro.v28i1.892",
+                    "category": "sosial-hi",
+                    "sources": ["Crossref", "Sinta", "Google Scholar"],
+                    "openAccess": true,
+                    "abstract": "Artikel ini meneliti implementasi kebijakan revitalisasi bahasa daerah di tiga provinsi pasca disahkannya Undang-Undang Bahasa 2024. Melalui analisis dokumen kebijakan dan 36 wawancara mendalam, ditemukan bahwa mekanisme pengakuan formal meningkatkan legitimasi komunitas penutur, namun distribusi pendanaan masih timpang antara bahasa mayoritas dan bahasa minoritas.",
+                    "citations": 9,
+                    "publisher": "Universitas Andalas"
+                  },
+                  {
+                    "id": "p24",
+                    "title": "Narasi Keindonesiaan dalam Kurikulum Merdeka: Analisis Wacana Kritis Buku Teks Sejarah",
+                    "authors": ["Dr. Ahmad Fathoni", "Siti Munawaroh", "Rangga Mahendra"],
+                    "year": 2025,
+                    "journal": "Jurnal Pendidikan dan Kebudayaan",
+                    "doi": "10.24832/jpnk.v11i2.9987",
+                    "category": "sosial-hi",
+                    "sources": ["Crossref", "Sinta", "Google Scholar", "DOAJ"],
+                    "openAccess": true,
+                    "abstract": "Penelitian ini melakukan analisis wacana kritis terhadap empat buku teks sejarah jenjang SMA yang digunakan dalam Kurikulum Merdeka. Temuan menunjukkan narasi keindonesiaan lebih banyak ditampilkan melalui representasi tokoh nasional (58%) dibandingkan sejarah lokal (23%), dengan ruang yang masih terbatas bagi kisah-kisah minoritas dan perempuan.",
+                    "citations": 12,
+                    "publisher": "Badan Penelitian dan Pengembangan Pendidikan"
                   }
                 ],
                 "meta": {
-                  "total": 1,
+                  "total": 3,
                   "page": 1,
                   "limit": 20,
                   "sourceStatus": {
@@ -342,14 +370,14 @@ requests:
             content: |-
               {
                 "data": [
-                  {"id": "all", "label": "Semua Sumber", "count": 12},
-                  {"id": "Scopus", "label": "Scopus", "count": 3},
-                  {"id": "Sinta", "label": "Sinta", "count": 5},
-                  {"id": "DOAJ", "label": "DOAJ", "count": 6},
-                  {"id": "Google Scholar", "label": "Google Scholar", "count": 3},
-                  {"id": "Crossref", "label": "Crossref", "count": 6},
-                  {"id": "Europe PMC", "label": "Europe PMC", "count": 2},
-                  {"id": "arXiv", "label": "arXiv", "count": 2}
+                  {"id": "all", "label": "Semua Sumber", "count": 24},
+                  {"id": "Scopus", "label": "Scopus", "count": 7},
+                  {"id": "Sinta", "label": "Sinta", "count": 10},
+                  {"id": "DOAJ", "label": "DOAJ", "count": 13},
+                  {"id": "Google Scholar", "label": "Google Scholar", "count": 7},
+                  {"id": "Crossref", "label": "Crossref", "count": 14},
+                  {"id": "Europe PMC", "label": "Europe PMC", "count": 5},
+                  {"id": "arXiv", "label": "arXiv", "count": 4}
                 ]
               }
 
@@ -393,10 +421,10 @@ requests:
             content: |-
               {
                 "data": [
-                  {"id": "all", "label": "Semua", "count": 12},
-                  {"id": "teknik-ti", "label": "Teknik & TI", "count": 3},
-                  {"id": "manajemen", "label": "Manajemen", "count": 3},
-                  {"id": "sosial-hi", "label": "Sosial & Humaniora", "count": 2},
-                  {"id": "kesehatan", "label": "Kesehatan", "count": 4}
+                  {"id": "all", "label": "Semua", "count": 24},
+                  {"id": "teknik-ti", "label": "Teknik & TI", "count": 6},
+                  {"id": "manajemen", "label": "Manajemen", "count": 6},
+                  {"id": "sosial-hi", "label": "Sosial & Humaniora", "count": 5},
+                  {"id": "kesehatan", "label": "Kesehatan", "count": 7}
                 ]
               }

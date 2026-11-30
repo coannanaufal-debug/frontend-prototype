@@ -1,5 +1,6 @@
 // src/components/Sidebar.tsx
 import { useState } from 'react'
+import { signOut, useSession } from 'next-auth/react'
 import { ReadingFolder } from '../types'
 import { MOCK_FOLDERS } from '../data/mockFolders'
 
@@ -12,6 +13,7 @@ interface SidebarProps {
   onCreateFolder: (name: string) => void
   mobileOpen?: boolean
   onMobileClose?: () => void
+  onOpenAuth?: () => void
 }
 
 function ChevronLeft() {
@@ -47,10 +49,13 @@ export default function Sidebar({
   onCreateFolder,
   mobileOpen = false,
   onMobileClose,
+  onOpenAuth,
 }: SidebarProps) {
+  const { data: session, status } = useSession()
   const [showInput, setShowInput] = useState(false)
   const [newName, setNewName] = useState('')
   const showContent = !collapsed || mobileOpen
+  const authenticated = status === 'authenticated' && Boolean(session?.user?.email)
 
   const handleCreate = () => {
     if (newName.trim()) {
@@ -172,6 +177,34 @@ export default function Sidebar({
         </div>
       )}
 
+      {showContent && status !== 'loading' && (
+        <div className="mt-auto border-t border-slate-100 px-4 py-3">
+          {authenticated ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-xs text-slate-500" title={session?.user?.email ?? ''}>
+                {session?.user?.email}
+              </span>
+              <button
+                onClick={() => void signOut()}
+                className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+              >
+                Keluar
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => {
+                onOpenAuth?.()
+                onMobileClose?.()
+              }}
+              className="w-full rounded-md px-3 py-2 text-left text-sm text-slate-600 transition hover:bg-slate-50"
+            >
+              Masuk
+            </button>
+          )}
+        </div>
+      )}
+
       {collapsed && !mobileOpen && (
         <div className="flex flex-col items-center gap-3 pt-4">
           <button
@@ -220,6 +253,33 @@ export default function Sidebar({
               <FolderIcon />
             </button>
           ))}
+          {status !== 'loading' && (
+            authenticated ? (
+              <button
+                onClick={() => void signOut()}
+                className="p-2 rounded-md hover:bg-slate-100 text-slate-500"
+                aria-label="Keluar"
+                title={session?.user?.email ?? 'Keluar'}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
+              </button>
+            ) : (
+              <button
+                onClick={() => onOpenAuth?.()}
+                className="p-2 rounded-md hover:bg-slate-100 text-slate-500"
+                aria-label="Masuk"
+                title="Masuk"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
+              </button>
+            )
+          )}
         </div>
       )}
     </aside>

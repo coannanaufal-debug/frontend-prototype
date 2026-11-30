@@ -22,7 +22,7 @@ postman mock run ./postman/mocks/jurnal-rak --port 4500
 ```
 
 The handler binds `process.env.PORT || 4500` and serves the same deterministic
-twelve papers as `src/data/mockPapers.ts`. To use the saved collection requests
+twenty-four papers as `src/data/mockPapers.ts`. To use the saved collection requests
 against it, select `environments/local.yaml` and set `baseUrl` to
 `http://localhost:4500`, or run:
 
@@ -64,7 +64,7 @@ an unknown name falls back to `default` locally.
   `200 {data: SourceMeta[]}`; `GET /api/categories` → `200 {data: CategoryMeta[]}`.
   Both metadata lists include the `all` aggregate with a count.
 - `Paper`, `Source`, `Category`, `SourceMeta` and `CategoryMeta` shapes are taken
-  from `src/types/index.ts`; the twelve paper values are copied from
+  from `src/types/index.ts`; the twenty-four paper values are copied from
   `src/data/mockPapers.ts`. The mock never imports TypeScript. Sources are
   `Scopus`, `Sinta`, `DOAJ`, `Google Scholar`, `Crossref`, `Europe PMC` and
   `arXiv`; the `upstream-down` scenario still fails only Scopus and Google

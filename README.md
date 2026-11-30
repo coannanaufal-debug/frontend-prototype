@@ -43,6 +43,15 @@ Perilaku agregasi:
 
 `DATABASE_URL` opsional. Tanpa env, cache memakai `Map` TTL 1 jam. Salin `.env.example` ke `.env.local` untuk mengisi kredensial.
 
+Migration Drizzle tersedia di `drizzle/0000_black_chamber.sql`. Set `DATABASE_URL`, lalu jalankan `npx drizzle-kit push` untuk membuat tabel `papers_cache`, `users`, `folders`, dan `folder_papers`.
+
+## Auth, Folder & AI
+
+- Login email + password via NextAuth v4 Credentials (JWT), user tersimpan di tabel `users` dengan bcrypt hash.
+- `NEXTAUTH_SECRET` wajib di production; `NEXTAUTH_URL` disarankan. Tanpa `DATABASE_URL`, registrasi dan tulis folder mengembalikan `501` dan UI memakai folder lokal.
+- Folder tersimpan per user di `folders` / `folder_papers`; UI fallback ke state lokal saat belum login atau DB belum ada.
+- `POST /api/summaries` memakai `MockSummaryProvider` secara default. Set `AI_PROVIDER=openai|anthropic|gemini` dan key terkait untuk ringkasan sungguhan; kegagalan otomatis fallback ke ringkasan lokal dengan `warning`.
+
 ## Web3D & Motion
 
 - Hero memakai satu canvas React Three Fiber dengan kartu jurnal 3D interaktif, pointer parallax, dan kamera scroll-linked.
@@ -53,8 +62,9 @@ Perilaku agregasi:
 
 ## Fitur Prototype
 
-- Pencarian & filter multi-sumber (live + fallback).
-- Folder & reading list, citation tools, AI summary mock, TTS mock.
+- Pencarian & filter tujuh sumber (live + fallback 24 jurnal kurasi).
+- Folder & reading list lokal/server, auth email + password, citation tools.
+- AI summary mock atau provider sungguhan via env, TTS mock.
 - 3-pane workspace, dark mode, mobile drawer, toast, deep link `?paper=`.
 
 ## Menjalankan Lokal
