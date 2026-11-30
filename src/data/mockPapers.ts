@@ -1,14 +1,6 @@
 // src/data/mockPapers.ts
 import { Paper, CategoryMeta, SourceMeta, AISummary, Source } from '../types'
 
-export const CATEGORIES: CategoryMeta[] = [
-  { id: 'all', label: 'Semua', count: 6 },
-  { id: 'teknik-ti', label: 'Teknik & TI', count: 1 },
-  { id: 'manajemen', label: 'Manajemen', count: 2 },
-  { id: 'sosial-hi', label: 'Sosial & Humaniora', count: 1 },
-  { id: 'kesehatan', label: 'Kesehatan', count: 2 },
-]
-
 export const MOCK_PAPERS: Paper[] = [
   {
     id: 'p1',
@@ -100,6 +92,104 @@ export const MOCK_PAPERS: Paper[] = [
     citations: 43,
     publisher: 'IAIN Madura',
   },
+  {
+    id: 'p7',
+    title: 'RAG-KI: Retrieval-Augmented Generation untuk Tanya Jawab Basis Pengetahuan Bahasa Indonesia',
+    authors: ['Raka Pratama', 'Salsabila Putri', 'Dimas Aditya'],
+    year: 2026,
+    journal: 'Jurnal Teknologi Informasi dan Ilmu Komputer',
+    doi: '10.25126/jtiik.2026311842',
+    category: 'teknik-ti',
+    sources: ['Crossref', 'arXiv', 'DOAJ'],
+    openAccess: true,
+    abstract:
+      'Penelitian ini mengusulkan RAG-KI, arsitektur retrieval-augmented generation untuk sistem tanya jawab berbahasa Indonesia pada basis pengetahuan institusi. Pendekatan ini menggabungkan embedding dokumen, pencarian vektor, dan pembangkitan jawaban berbasis LLM dengan sitasi sumber. Evaluasi pada 1.200 pertanyaan menunjukkan peningkatan akurasi faktual sebesar 18,6% dibandingkan baseline fine-tuning, dengan latency rata-rata 820 ms.',
+    citations: 29,
+    publisher: 'Universitas Brawijaya',
+  },
+  {
+    id: 'p8',
+    title: 'Ketahanan UMKM Kopi di Tengah Digitalisasi Rantai Pasok: Studi Kasus Jawa Timur',
+    authors: ['Nur Aini Setiawati', 'Hendra Wijaya'],
+    year: 2025,
+    journal: 'Jurnal Manajemen dan Kewirausahaan',
+    doi: '10.9744/jmk.27.2.145-158',
+    category: 'manajemen',
+    sources: ['Crossref', 'Sinta'],
+    openAccess: false,
+    abstract:
+      'Studi ini meneliti strategi ketahanan 142 UMKM kopi di Jawa Timur dalam menghadapi digitalisasi rantai pasok. Wawancara mendalam dan analisis regresi menunjukkan bahwa adopsi pasar digital dan diversifikasi pemasok meningkatkan ketahanan pendapatan secara signifikan (p<0,05), sementara keterbatasan modal menjadi hambatan utama.',
+    citations: 18,
+    publisher: 'Petra Christian University',
+  },
+  {
+    id: 'p9',
+    title: 'Narasi Lingkungan dalam Media Sosial: Analisis Framing Isu Banjir di Jakarta',
+    authors: ['Maya Anggraini', 'Fajar Ramadhan', 'Nina Kartika'],
+    year: 2024,
+    journal: 'Jurnal Ilmu Sosial dan Ilmu Politik',
+    doi: '10.22146/jisp.91234',
+    category: 'sosial-hi',
+    sources: ['Crossref', 'Sinta', 'Google Scholar'],
+    openAccess: true,
+    abstract:
+      'Penelitian ini menganalisis 3.840 unggahan media sosial terkait banjir di Jakarta selama periode 2023-2024 menggunakan analisis framing dan analisis sentimen. Temuan menunjukkan dominasi narasi individual-responsibel (42%) dibandingkan narasi struktural (28%), yang berkorelasi dengan rendahnya dukungan publik terhadap kebijakan mitigasi struktural.',
+    citations: 41,
+    publisher: 'Universitas Gadjah Mada',
+  },
+  {
+    id: 'p10',
+    title: 'Implementasi Skrining Tuberkulosis Berbasis Kecerdasan Buatan di Puskesmas Perkotaan',
+    authors: ['dr. Anindya Puspitasari', 'Prof. Slamet Riyadi', 'Rizky Mahendra'],
+    year: 2026,
+    journal: 'Jurnal Kesehatan Masyarakat Nasional',
+    doi: '10.21109/kesmas.v21i1.8891',
+    category: 'kesehatan',
+    sources: ['Crossref', 'Europe PMC', 'Sinta'],
+    openAccess: true,
+    abstract:
+      'Studi implementasi ini mengevaluasi model deteksi tuberkulosis dari citra rontgen dada pada 12 puskesmas perkotaan. Model convolutional neural network mencapai sensitivitas 91,4% dan spesifisitas 88,7%, dengan waktu baca rata-rata 12 detik per citra. Integrasi ke alur kerja skrining meningkatkan jumlah kasus terdeteksi awal sebesar 23%.',
+    citations: 12,
+    publisher: 'Universitas Indonesia',
+  },
+  {
+    id: 'p11',
+    title: 'Energy-Efficient Federated Edge Learning for Low-Power IoT Gateways',
+    authors: ['Bagas Nugroho', 'Chen Yilin', 'Ayu Wulandari'],
+    year: 2025,
+    journal: 'Jurnal Teknik Elektro dan Komputer',
+    doi: '10.23917/jtektronik.v14i2.7710',
+    category: 'teknik-ti',
+    sources: ['arXiv', 'Crossref', 'Google Scholar'],
+    openAccess: true,
+    abstract:
+      'We present an energy-aware federated learning scheme for low-power IoT gateways that reduces communication rounds by 37% through adaptive client selection and gradient quantization. Experiments on a 40-node testbed show a 2.1x improvement in battery lifetime with less than 1.3% accuracy loss compared to standard FedAvg.',
+    citations: 64,
+    publisher: 'Universitas Muhammadiyah Surakarta',
+  },
+  {
+    id: 'p12',
+    title: 'Determinan Stunting pada Anak Usia Dua Tahun di Kabupaten Nias: Studi Kohort Retrospektif',
+    authors: ['dr. Yohanes Waruwu', 'Eva Damayanti', 'Prof. Retno Widyastuti'],
+    year: 2024,
+    journal: 'Jurnal Gizi dan Kesehatan Anak',
+    doi: '10.30994/jgka.v9i2.331',
+    category: 'kesehatan',
+    sources: ['Europe PMC', 'Crossref'],
+    openAccess: false,
+    abstract:
+      'Studi kohort retrospektif pada 620 anak usia dua tahun di Kabupaten Nias mengidentifikasi determinan stunting. Analisis multivariat menunjukkan riwayat berat badan lahir rendah (OR=2,94), sanitasi rumah tangga (OR=2,11), dan durasi pemberian ASI eksklusif (OR=1,87) sebagai faktor risiko utama.',
+    citations: 37,
+    publisher: 'Universitas Sumatera Utara',
+  },
+]
+
+export const CATEGORIES: CategoryMeta[] = [
+  { id: 'all', label: 'Semua', count: MOCK_PAPERS.length },
+  { id: 'teknik-ti', label: 'Teknik & TI', count: MOCK_PAPERS.filter((p) => p.category === 'teknik-ti').length },
+  { id: 'manajemen', label: 'Manajemen', count: MOCK_PAPERS.filter((p) => p.category === 'manajemen').length },
+  { id: 'sosial-hi', label: 'Sosial & Humaniora', count: MOCK_PAPERS.filter((p) => p.category === 'sosial-hi').length },
+  { id: 'kesehatan', label: 'Kesehatan', count: MOCK_PAPERS.filter((p) => p.category === 'kesehatan').length },
 ]
 
 export const SOURCES: SourceMeta[] = [
@@ -108,6 +198,9 @@ export const SOURCES: SourceMeta[] = [
   { id: 'Sinta', label: 'Sinta', count: MOCK_PAPERS.filter((p) => p.sources.includes('Sinta')).length },
   { id: 'DOAJ', label: 'DOAJ', count: MOCK_PAPERS.filter((p) => p.sources.includes('DOAJ')).length },
   { id: 'Google Scholar', label: 'Google Scholar', count: MOCK_PAPERS.filter((p) => p.sources.includes('Google Scholar')).length },
+  { id: 'Crossref', label: 'Crossref', count: MOCK_PAPERS.filter((p) => p.sources.includes('Crossref')).length },
+  { id: 'Europe PMC', label: 'Europe PMC', count: MOCK_PAPERS.filter((p) => p.sources.includes('Europe PMC')).length },
+  { id: 'arXiv', label: 'arXiv', count: MOCK_PAPERS.filter((p) => p.sources.includes('arXiv')).length },
 ]
 
 export const AI_SUMMARIES: Record<string, AISummary> = {
@@ -128,5 +221,23 @@ export const AI_SUMMARIES: Record<string, AISummary> = {
     method: 'Kuasi-eksperimental selama 6 bulan dengan 180 subjek pasien hipertensi, dibagi dua kelompok.',
     results: 'Telemedicine menunjukkan kepatuhan 78.3% dibandingkan kontrol 61.2% (p=0.004).',
     keywords: ['Telemedicine', 'Hipertensi', 'Kepatuhan Obat', 'Kesehatan Digital'],
+  },
+  p7: {
+    background: 'Basis pengetahuan institusi di Indonesia umumnya hanya dapat diakses melalui pencarian kata kunci, sehingga pengguna sering mendapat jawaban yang tidak relevan atau tanpa sumber yang jelas.',
+    method: 'RAG-KI menggabungkan embedding dokumen bahasa Indonesia, pencarian vektor, dan generator LLM dengan mekanisme sitasi. Dievaluasi pada 1.200 pertanyaan dari tiga institusi.',
+    results: 'Akurasi faktual meningkat 18,6% dibandingkan baseline fine-tuning, dengan latency rata-rata 820 ms dan 87% jawaban disertai sitasi yang dapat diverifikasi.',
+    keywords: ['Retrieval-Augmented Generation', 'Bahasa Indonesia', 'NLP', 'Basis Pengetahuan'],
+  },
+  p9: {
+    background: 'Banjir Jakarta menjadi isu berulang dalam wacana publik, namun framing media sosial terhadap isu ini belum banyak dikaji secara kuantitatif.',
+    method: 'Analisis framing dan sentimen terhadap 3.840 unggahan media sosial periode 2023-2024, dilengkapi wawancara dengan 24 informan.',
+    results: 'Narasi individual-responsibel mendominasi (42%) dibanding narasi struktural (28%); framing ini berkorelasi dengan rendahnya dukungan terhadap kebijakan mitigasi struktural.',
+    keywords: ['Analisis Framing', 'Media Sosial', 'Banjir', 'Komunikasi Lingkungan'],
+  },
+  p10: {
+    background: 'Keterbatasan tenaga radiolog di puskesmas perkotaan menunda deteksi tuberkulosis dan menghambat penanganan awal.',
+    method: 'Implementasi model convolutional neural network untuk skrining rontgen dada di 12 puskesmas, dengan evaluasi sensitivitas, spesifisitas, dan waktu baca.',
+    results: 'Sensitivitas 91,4% dan spesifisitas 88,7% dengan waktu baca 12 detik per citra; kasus terdeteksi awal meningkat 23%.',
+    keywords: ['Tuberkulosis', 'Kecerdasan Buatan', 'Skrining', 'Kesehatan Masyarakat'],
   },
 }

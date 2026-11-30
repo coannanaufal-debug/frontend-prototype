@@ -290,3 +290,217 @@ export function normalizeOpenAlexWork(work: unknown): Paper | null {
     publisher: venue || 'OpenAlex',
   }
 }
+
+// ---------------------------------------------------------------------------
+// Crossref
+// ---------------------------------------------------------------------------
+
+/** Minimal shape of a Crossref /works item (only selected fields are used). */
+export interface CrossrefItem {
+  DOI?: unknown
+  title?: unknown
+  author?: unknown
+  issued?: unknown
+  published?: unknown
+  'container-title'?: unknown
+  publisher?: unknown
+  'is-referenced-by-count'?: unknown
+  license?: unknown
+}
+
+function firstText(value: unknown): string {
+  if (typeof value === 'string') return cleanText(value)
+  if (Array.isArray(value)) return cleanText(value[0])
+  return ''
+}
+
+function nonNegativeCount(value: unknown): number {
+  const count = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(count) || count <= 0) return 0
+  return Math.trunc(count)
+}
+
+function datePartsYear(value: unknown): number {
+  if (!value || typeof value !== 'object') return 0
+  const parts = (value as { 'date-parts'?: unknown })['date-parts']
+  if (!Array.isArray(parts) || !Array.isArray(parts[0])) return 0
+  const year = parts[0][0]
+  return typeof year === 'number' && Number.isFinite(year) ? Math.trunc(year) : 0
+}
+
+function crossrefAuthors(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .map((entry) => {
+      if (!entry || typeof entry !== 'object') return ''
+      const author = entry as { given?: unknown; family?: unknown; name?: unknown }
+      const full = [cleanText(author.given), cleanText(author.family)].filter(Boolean).join(' ')
+      return full || cleanText(author.name)
+    })
+    .filter(Boolean)
+    .slice(0, 50)
+}
+
+function crossrefOpenAccess(value: unknown): boolean {
+  if (!Array.isArray(value)) return false
+  return value.some((entry) => {
+    const url =
+      typeof entry === 'string'
+        ? entry
+        : entry && typeof entry === 'object'
+          ? String((entry as { URL?: unknown }).URL ?? '')
+          : ''
+    return /creativecommons/i.test(url)
+  })
+}
+
+/** Normalize one Crossref work. Returns null when no usable DOI is present. */
+export function normalizeCrossrefItem(item: unknown): Paper | null {
+  if (!item || typeof item !== 'object') return null
+  const record = item as CrossrefItem
+
+  const doi = stripDoiUrl(typeof record.DOI === 'string' ? record.DOI : '')
+  if (!looksLikeDoi(doi)) return null
+
+  const title = firstText(record.title)
+  const journal = firstText(record['container-title'])
+  // Crossref abstracts are optional and may be JATS markup; selected fields do
+  // not include them, so the abstract is intentionally left empty.
+  const abstract = ''
+  const publisher = cleanText(record.publisher)
+  const year = datePartsYear(record.issued) || datePartsYear(record.published) || new Date().getFullYear()
+
+  return {
+    id: `cr-${doiKey(doi)}`,
+    title,
+    authors: crossrefAuthors(record.author),
+    year,
+    journal: journal || publisher || 'Crossref',
+    doi,
+    category: guessCategory(title, abstract, journal),
+    sources: ['Crossref'],
+    openAccess: crossrefOpenAccess(record.license),
+    abstract,
+    citations: nonNegativeCount(record['is-referenced-by-count']),
+    publisher: publisher || journal || 'Crossref',
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Europe PMC
+// ---------------------------------------------------------------------------
+
+/** Minimal shape of a Europe PMC core search result. */
+export interface EuropePmcResult {
+  title?: unknown
+  authorString?: unknown
+  pubYear?: unknown
+  doi?: unknown
+  journalInfo?: unknown
+  abstractText?: unknown
+  citedByCount?: unknown
+  isOpenAccess?: unknown
+}
+
+function europePmcJournal(value: unknown): string {
+  if (!value || typeof value !== 'object') return ''
+  const journal = (value as { journal?: unknown }).journal
+  if (!journal || typeof journal !== 'object') return ''
+  return cleanText((journal as { title?: unknown }).title)
+}
+
+/** Normalize one Europe PMC result. Returns null when no usable DOI is present. */
+export function normalizeEuropePmcResult(result: unknown): Paper | null {
+  if (!result || typeof result !== 'object') return null
+  const record = result as EuropePmcResult
+
+  const doi = stripDoiUrl(typeof record.doi === 'string' ? record.doi : '')
+  if (!looksLikeDoi(doi)) return null
+
+  const title = cleanText(record.title)
+  const abstract = cleanText(record.abstractText)
+  const journal = europePmcJournal(record.journalInfo)
+  const authors = cleanText(record.authorString)
+    .split(/,\s*/)
+    .map((author) => author.trim())
+    .filter(Boolean)
+    .slice(0, 50)
+  const openAccess = record.isOpenAccess === 'Y' || record.isOpenAccess === true
+
+  return {
+    id: `epmc-${doiKey(doi)}`,
+    title,
+    authors,
+    year: parseYear(record.pubYear),
+    journal: journal || 'Europe PMC',
+    doi,
+    category: guessCategory(title, abstract, journal),
+    sources: ['Europe PMC'],
+    openAccess,
+    abstract,
+    citations: nonNegativeCount(record.citedByCount),
+    // Europe PMC does not return a publisher field; the journal title is the
+    // closest available venue label.
+    publisher: journal || 'Europe PMC',
+  }
+}
+
+// ---------------------------------------------------------------------------
+// arXiv
+// ---------------------------------------------------------------------------
+
+/** Parsed Atom entry fields handed to the normalizer by the arXiv adapter. */
+export interface ArxivEntry {
+  title?: unknown
+  summary?: unknown
+  authors?: unknown
+  published?: unknown
+  doi?: unknown
+  journalRef?: unknown
+  id?: unknown
+}
+
+function yearFromDate(value: unknown): number {
+  if (typeof value !== 'string') return new Date().getFullYear()
+  const match = value.match(/\b(?:19|20)\d{2}\b/)
+  return match ? parseYear(match[0]) : new Date().getFullYear()
+}
+
+/**
+ * Normalize one parsed arXiv entry. A missing DOI is synthesized from the
+ * entry id as 10.48550/arXiv.<id> so records can be deduplicated with other
+ * sources.
+ */
+export function normalizeArxivEntry(entry: unknown): Paper | null {
+  if (!entry || typeof entry !== 'object') return null
+  const record = entry as ArxivEntry
+
+  const rawId = typeof record.id === 'string' ? record.id.trim() : ''
+  const arxivId = rawId
+    .replace(/^https?:\/\/(?:www\.)?arxiv\.org\/abs\//i, '')
+    .split(/[?#]/)[0]
+    .replace(/v\d+$/i, '')
+    .trim()
+  const rawDoi = typeof record.doi === 'string' ? stripDoiUrl(record.doi) : ''
+  const doi = looksLikeDoi(rawDoi) ? rawDoi : arxivId ? `10.48550/arXiv.${arxivId}` : ''
+  if (!looksLikeDoi(doi)) return null
+
+  const title = cleanText(record.title)
+  const abstract = cleanText(record.summary)
+  const journalRef = cleanText(record.journalRef)
+
+  return {
+    id: `arxiv-${doiKey(doi)}`,
+    title,
+    authors: names(record.authors),
+    year: yearFromDate(record.published),
+    journal: journalRef || 'arXiv',
+    doi,
+    category: guessCategory(title, abstract, journalRef),
+    sources: ['arXiv'],
+    openAccess: true,
+    abstract,
+    citations: 0,
+    publisher: 'arXiv',
+  }
+}

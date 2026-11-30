@@ -20,7 +20,15 @@ const http = require('http')
 const PORT = process.env.PORT || 4500
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' }
 
-const SOURCES = ['Scopus', 'Sinta', 'DOAJ', 'Google Scholar']
+const SOURCES = [
+  'Scopus',
+  'Sinta',
+  'DOAJ',
+  'Google Scholar',
+  'Crossref',
+  'Europe PMC',
+  'arXiv',
+]
 const FAILED_UPSTREAMS = ['Scopus', 'Google Scholar']
 
 const PAPERS = [
@@ -114,14 +122,104 @@ const PAPERS = [
     citations: 43,
     publisher: 'IAIN Madura',
   },
+  {
+    id: 'p7',
+    title: 'RAG-KI: Retrieval-Augmented Generation untuk Tanya Jawab Basis Pengetahuan Bahasa Indonesia',
+    authors: ['Raka Pratama', 'Salsabila Putri', 'Dimas Aditya'],
+    year: 2026,
+    journal: 'Jurnal Teknologi Informasi dan Ilmu Komputer',
+    doi: '10.25126/jtiik.2026311842',
+    category: 'teknik-ti',
+    sources: ['Crossref', 'arXiv', 'DOAJ'],
+    openAccess: true,
+    abstract:
+      'Penelitian ini mengusulkan RAG-KI, arsitektur retrieval-augmented generation untuk sistem tanya jawab berbahasa Indonesia pada basis pengetahuan institusi. Pendekatan ini menggabungkan embedding dokumen, pencarian vektor, dan pembangkitan jawaban berbasis LLM dengan sitasi sumber. Evaluasi pada 1.200 pertanyaan menunjukkan peningkatan akurasi faktual sebesar 18,6% dibandingkan baseline fine-tuning, dengan latency rata-rata 820 ms.',
+    citations: 29,
+    publisher: 'Universitas Brawijaya',
+  },
+  {
+    id: 'p8',
+    title: 'Ketahanan UMKM Kopi di Tengah Digitalisasi Rantai Pasok: Studi Kasus Jawa Timur',
+    authors: ['Nur Aini Setiawati', 'Hendra Wijaya'],
+    year: 2025,
+    journal: 'Jurnal Manajemen dan Kewirausahaan',
+    doi: '10.9744/jmk.27.2.145-158',
+    category: 'manajemen',
+    sources: ['Crossref', 'Sinta'],
+    openAccess: false,
+    abstract:
+      'Studi ini meneliti strategi ketahanan 142 UMKM kopi di Jawa Timur dalam menghadapi digitalisasi rantai pasok. Wawancara mendalam dan analisis regresi menunjukkan bahwa adopsi pasar digital dan diversifikasi pemasok meningkatkan ketahanan pendapatan secara signifikan (p<0,05), sementara keterbatasan modal menjadi hambatan utama.',
+    citations: 18,
+    publisher: 'Petra Christian University',
+  },
+  {
+    id: 'p9',
+    title: 'Narasi Lingkungan dalam Media Sosial: Analisis Framing Isu Banjir di Jakarta',
+    authors: ['Maya Anggraini', 'Fajar Ramadhan', 'Nina Kartika'],
+    year: 2024,
+    journal: 'Jurnal Ilmu Sosial dan Ilmu Politik',
+    doi: '10.22146/jisp.91234',
+    category: 'sosial-hi',
+    sources: ['Crossref', 'Sinta', 'Google Scholar'],
+    openAccess: true,
+    abstract:
+      'Penelitian ini menganalisis 3.840 unggahan media sosial terkait banjir di Jakarta selama periode 2023-2024 menggunakan analisis framing dan analisis sentimen. Temuan menunjukkan dominasi narasi individual-responsibel (42%) dibandingkan narasi struktural (28%), yang berkorelasi dengan rendahnya dukungan publik terhadap kebijakan mitigasi struktural.',
+    citations: 41,
+    publisher: 'Universitas Gadjah Mada',
+  },
+  {
+    id: 'p10',
+    title: 'Implementasi Skrining Tuberkulosis Berbasis Kecerdasan Buatan di Puskesmas Perkotaan',
+    authors: ['dr. Anindya Puspitasari', 'Prof. Slamet Riyadi', 'Rizky Mahendra'],
+    year: 2026,
+    journal: 'Jurnal Kesehatan Masyarakat Nasional',
+    doi: '10.21109/kesmas.v21i1.8891',
+    category: 'kesehatan',
+    sources: ['Crossref', 'Europe PMC', 'Sinta'],
+    openAccess: true,
+    abstract:
+      'Studi implementasi ini mengevaluasi model deteksi tuberkulosis dari citra rontgen dada pada 12 puskesmas perkotaan. Model convolutional neural network mencapai sensitivitas 91,4% dan spesifisitas 88,7%, dengan waktu baca rata-rata 12 detik per citra. Integrasi ke alur kerja skrining meningkatkan jumlah kasus terdeteksi awal sebesar 23%.',
+    citations: 12,
+    publisher: 'Universitas Indonesia',
+  },
+  {
+    id: 'p11',
+    title: 'Energy-Efficient Federated Edge Learning for Low-Power IoT Gateways',
+    authors: ['Bagas Nugroho', 'Chen Yilin', 'Ayu Wulandari'],
+    year: 2025,
+    journal: 'Jurnal Teknik Elektro dan Komputer',
+    doi: '10.23917/jtektronik.v14i2.7710',
+    category: 'teknik-ti',
+    sources: ['arXiv', 'Crossref', 'Google Scholar'],
+    openAccess: true,
+    abstract:
+      'We present an energy-aware federated learning scheme for low-power IoT gateways that reduces communication rounds by 37% through adaptive client selection and gradient quantization. Experiments on a 40-node testbed show a 2.1x improvement in battery lifetime with less than 1.3% accuracy loss compared to standard FedAvg.',
+    citations: 64,
+    publisher: 'Universitas Muhammadiyah Surakarta',
+  },
+  {
+    id: 'p12',
+    title: 'Determinan Stunting pada Anak Usia Dua Tahun di Kabupaten Nias: Studi Kohort Retrospektif',
+    authors: ['dr. Yohanes Waruwu', 'Eva Damayanti', 'Prof. Retno Widyastuti'],
+    year: 2024,
+    journal: 'Jurnal Gizi dan Kesehatan Anak',
+    doi: '10.30994/jgka.v9i2.331',
+    category: 'kesehatan',
+    sources: ['Europe PMC', 'Crossref'],
+    openAccess: false,
+    abstract:
+      'Studi kohort retrospektif pada 620 anak usia dua tahun di Kabupaten Nias mengidentifikasi determinan stunting. Analisis multivariat menunjukkan riwayat berat badan lahir rendah (OR=2,94), sanitasi rumah tangga (OR=2,11), dan durasi pemberian ASI eksklusif (OR=1,87) sebagai faktor risiko utama.',
+    citations: 37,
+    publisher: 'Universitas Sumatera Utara',
+  },
 ]
 
 const CATEGORIES = [
-  { id: 'all', label: 'Semua', count: 6 },
-  { id: 'teknik-ti', label: 'Teknik & TI', count: 1 },
-  { id: 'manajemen', label: 'Manajemen', count: 2 },
-  { id: 'sosial-hi', label: 'Sosial & Humaniora', count: 1 },
-  { id: 'kesehatan', label: 'Kesehatan', count: 2 },
+  { id: 'all', label: 'Semua', count: PAPERS.length },
+  { id: 'teknik-ti', label: 'Teknik & TI', count: PAPERS.filter((paper) => paper.category === 'teknik-ti').length },
+  { id: 'manajemen', label: 'Manajemen', count: PAPERS.filter((paper) => paper.category === 'manajemen').length },
+  { id: 'sosial-hi', label: 'Sosial & Humaniora', count: PAPERS.filter((paper) => paper.category === 'sosial-hi').length },
+  { id: 'kesehatan', label: 'Kesehatan', count: PAPERS.filter((paper) => paper.category === 'kesehatan').length },
 ]
 
 const SOURCE_META = [

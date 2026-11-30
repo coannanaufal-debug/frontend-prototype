@@ -4,7 +4,10 @@
 // thrown error that would break the whole response.
 
 import { MOCK_PAPERS } from '../data/mockPapers'
+import { fetchArxiv } from './adapters/arxiv'
+import { fetchCrossref } from './adapters/crossref'
 import { fetchDoaj } from './adapters/doaj'
+import { fetchEuropePmc } from './adapters/europe-pmc'
 import { fetchOpenAlex } from './adapters/openalex'
 import { fetchScopus } from './adapters/scopus'
 import { fetchSinta } from './adapters/sinta'
@@ -49,9 +52,20 @@ const ADAPTERS: AdapterDefinition[] = [
   { source: 'Sinta', run: fetchSinta },
   { source: 'DOAJ', run: fetchDoaj },
   { source: 'Google Scholar', run: fetchOpenAlex },
+  { source: 'Crossref', run: fetchCrossref },
+  { source: 'Europe PMC', run: fetchEuropePmc },
+  { source: 'arXiv', run: fetchArxiv },
 ]
 
-const ALL_SOURCES: Source[] = ['Scopus', 'Sinta', 'DOAJ', 'Google Scholar']
+const ALL_SOURCES: Source[] = [
+  'Scopus',
+  'Sinta',
+  'DOAJ',
+  'Google Scholar',
+  'Crossref',
+  'Europe PMC',
+  'arXiv',
+]
 
 const QUERY_TTL_MS = 60_000
 
@@ -216,7 +230,7 @@ export async function searchPapers(
   return response
 }
 
-/** Extract a DOI from a paper id (`oa-<doi>` / `doaj-<doi>`) or a raw DOI. */
+/** Extract a DOI from a paper id (`oa-`/`doaj-`/`cr-`/`epmc-`/`arxiv-` prefix) or a raw DOI. */
 export function doiFromId(id: string): string {
   let decoded = id
   try {
@@ -225,7 +239,7 @@ export function doiFromId(id: string): string {
     // Use the raw id when it is not percent-encoded.
   }
 
-  const candidates = [decoded, decoded.replace(/^(?:oa|doaj)-/i, '')]
+  const candidates = [decoded, decoded.replace(/^(?:oa|doaj|cr|epmc|arxiv)-/i, '')]
   for (const candidate of candidates) {
     const key = normalizeDoi(candidate)
     if (/^10\.\d{4,9}\//i.test(key)) return key

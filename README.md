@@ -1,6 +1,6 @@
 # Jurnal Rak — Journal Aggregator Prototype
 
-Prototype agregator jurnal dari Scopus, Sinta, DOAJ, Google Scholar, dan jurnal akses terbuka, lengkap dengan design system FigCraft, hero Web3D, dan API agregasi.
+Prototype agregator jurnal dari tujuh sumber — Scopus, Sinta, DOAJ, Google Scholar, Crossref, Europe PMC, dan arXiv — lengkap dengan design system FigCraft, hero Web3D, dan API agregasi.
 
 ## Live Demo
 
@@ -34,7 +34,10 @@ Perilaku agregasi:
 
 - DOAJ v4: live, tanpa API key, `pageSize` maks 50.
 - OpenAlex: live, opsional `OPENALEX_API_KEY`; dipetakan ke label UI `Google Scholar`.
-- Scopus/Sinta/Google Scholar: adapter stub, mengembalikan status `down` sampai ada kredensial.
+- Crossref: live, keyless; `CROSSREF_MAILTO` mengaktifkan polite pool.
+- Europe PMC: live, keyless, `resultType=core` agar abstrak tersedia.
+- arXiv: live, keyless, Atom XML; throttle 1 permintaan per 3 detik.
+- Scopus/Sinta: adapter stub, mengembalikan status `down` sampai kredensial tersedia.
 - Satu sumber gagal tetap `200` dengan `meta.warnings`; semua gagal → `502`.
 - Dedupe by DOI, cache query 60 detik, dan cache detail via Drizzle/Neon atau in-memory TTL.
 

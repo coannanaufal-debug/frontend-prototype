@@ -4,7 +4,15 @@
 
 import { z } from 'zod'
 
-export const sourceSchema = z.enum(['Scopus', 'Sinta', 'DOAJ', 'Google Scholar'])
+export const sourceSchema = z.enum([
+  'Scopus',
+  'Sinta',
+  'DOAJ',
+  'Google Scholar',
+  'Crossref',
+  'Europe PMC',
+  'arXiv',
+])
 export const sourceFilterSchema = z.union([sourceSchema, z.literal('all')])
 export const categorySchema = z.enum([
   'all',

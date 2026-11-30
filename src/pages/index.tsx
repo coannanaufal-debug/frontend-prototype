@@ -17,7 +17,7 @@ const features = [
     title: 'Agregasi multi-sumber',
     tag: 'Discovery',
     description:
-      'Scopus, Sinta, DOAJ, Google Scholar, dan jurnal akses terbuka dalam satu indeks pencarian.',
+      'Scopus, Sinta, DOAJ, Google Scholar, Crossref, Europe PMC, dan arXiv dalam satu indeks pencarian.',
   },
   {
     title: 'Pencarian yang bisa disaring',
@@ -54,7 +54,8 @@ const features = [
 const steps = [
   {
     title: 'Cari',
-    description: 'Mulai dari kata kunci, penulis, atau topik. Satu pencarian menjangkau empat sumber.',
+    description:
+      'Mulai dari kata kunci, penulis, atau topik. Satu pencarian menjangkau seluruh sumber terindeks.',
   },
   {
     title: 'Simpan',
@@ -279,8 +280,8 @@ export default function Home() {
             </h1>
 
             <p className="mt-6 max-w-lg text-[15px] leading-7 text-ink/60 sm:text-base">
-              Telusuri Scopus, Sinta, DOAJ, dan Google Scholar. Simpan temuan ke pustaka,
-              salin sitasi, lalu baca ringkasan dalam satu alur yang tenang.
+              Telusuri tujuh sumber terindeks, dari Scopus hingga arXiv. Simpan temuan ke
+              pustaka, salin sitasi, lalu baca ringkasan dalam satu alur yang tenang.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -301,11 +302,15 @@ export default function Home() {
 
             <div className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6 text-[11px] leading-5 text-ink/50">
               <div>
-                <div className="text-xl font-semibold tracking-tight text-ink">6</div>
+                <div className="text-xl font-semibold tracking-tight text-ink">
+                  {MOCK_PAPERS.length}
+                </div>
                 jurnal kurasi
               </div>
               <div>
-                <div className="text-xl font-semibold tracking-tight text-ink">4</div>
+                <div className="text-xl font-semibold tracking-tight text-ink">
+                  {indexedSources.length}
+                </div>
                 sumber terindeks
               </div>
               <div>
@@ -557,7 +562,7 @@ export default function Home() {
                 <div className="panel rounded-xl border border-cream/10 bg-cream/[0.05] p-3">
                   <div className="flex items-center justify-between text-[8px] font-semibold uppercase tracking-[0.2em] text-cream/30">
                     <span>Hasil pencarian</span>
-                    <span>6 jurnal</span>
+                    <span>{MOCK_PAPERS.length} jurnal</span>
                   </div>
                   <div className="mt-3 space-y-2">
                     {previewPapers.map((paper) => (

@@ -30,7 +30,7 @@ requests:
         description: One of all, teknik-ti, manajemen, sosial-hi, kesehatan
       - key: source
         value: ''
-        description: One of all, Scopus, Sinta, DOAJ, Google Scholar
+        description: One of all, Scopus, Sinta, DOAJ, Google Scholar, Crossref, Europe PMC, arXiv
       - key: openAccess
         value: ''
         description: "String boolean: 'true' or 'false'"
@@ -102,14 +102,17 @@ requests:
                   }
                 ],
                 "meta": {
-                  "total": 6,
+                  "total": 12,
                   "page": 1,
                   "limit": 1,
                   "sourceStatus": {
                     "Scopus": "ok",
                     "Sinta": "ok",
                     "DOAJ": "ok",
-                    "Google Scholar": "ok"
+                    "Google Scholar": "ok",
+                    "Crossref": "ok",
+                    "Europe PMC": "ok",
+                    "arXiv": "ok"
                   },
                   "warnings": []
                 }
@@ -133,16 +136,34 @@ requests:
             type: json
             content: |-
               {
-                "data": [],
+                "data": [
+                  {
+                    "id": "p9",
+                    "title": "Narasi Lingkungan dalam Media Sosial: Analisis Framing Isu Banjir di Jakarta",
+                    "authors": ["Maya Anggraini", "Fajar Ramadhan", "Nina Kartika"],
+                    "year": 2024,
+                    "journal": "Jurnal Ilmu Sosial dan Ilmu Politik",
+                    "doi": "10.22146/jisp.91234",
+                    "category": "sosial-hi",
+                    "sources": ["Crossref", "Sinta", "Google Scholar"],
+                    "openAccess": true,
+                    "abstract": "Penelitian ini menganalisis 3.840 unggahan media sosial terkait banjir di Jakarta selama periode 2023-2024 menggunakan analisis framing dan analisis sentimen. Temuan menunjukkan dominasi narasi individual-responsibel (42%) dibandingkan narasi struktural (28%), yang berkorelasi dengan rendahnya dukungan publik terhadap kebijakan mitigasi struktural.",
+                    "citations": 41,
+                    "publisher": "Universitas Gadjah Mada"
+                  }
+                ],
                 "meta": {
-                  "total": 0,
+                  "total": 1,
                   "page": 1,
                   "limit": 20,
                   "sourceStatus": {
                     "Scopus": "down",
                     "Sinta": "ok",
                     "DOAJ": "ok",
-                    "Google Scholar": "down"
+                    "Google Scholar": "down",
+                    "Crossref": "ok",
+                    "Europe PMC": "ok",
+                    "arXiv": "ok"
                   },
                   "warnings": [
                     "Scopus upstream unavailable; results are partial",
@@ -298,7 +319,7 @@ requests:
             pm.expect(body.data).to.be.an('array');
             body.data.forEach((source) => {
               pm.expect(source).to.have.all.keys('id', 'label', 'count');
-              pm.expect(source.id).to.be.oneOf(['all', 'Scopus', 'Sinta', 'DOAJ', 'Google Scholar']);
+              pm.expect(source.id).to.be.oneOf(['all', 'Scopus', 'Sinta', 'DOAJ', 'Google Scholar', 'Crossref', 'Europe PMC', 'arXiv']);
               pm.expect(source.label).to.be.a('string');
               pm.expect(source.count).to.be.a('number');
             });
@@ -321,11 +342,14 @@ requests:
             content: |-
               {
                 "data": [
-                  {"id": "all", "label": "Semua Sumber", "count": 6},
+                  {"id": "all", "label": "Semua Sumber", "count": 12},
                   {"id": "Scopus", "label": "Scopus", "count": 3},
-                  {"id": "Sinta", "label": "Sinta", "count": 2},
-                  {"id": "DOAJ", "label": "DOAJ", "count": 5},
-                  {"id": "Google Scholar", "label": "Google Scholar", "count": 1}
+                  {"id": "Sinta", "label": "Sinta", "count": 5},
+                  {"id": "DOAJ", "label": "DOAJ", "count": 6},
+                  {"id": "Google Scholar", "label": "Google Scholar", "count": 3},
+                  {"id": "Crossref", "label": "Crossref", "count": 6},
+                  {"id": "Europe PMC", "label": "Europe PMC", "count": 2},
+                  {"id": "arXiv", "label": "arXiv", "count": 2}
                 ]
               }
 
@@ -369,10 +393,10 @@ requests:
             content: |-
               {
                 "data": [
-                  {"id": "all", "label": "Semua", "count": 6},
-                  {"id": "teknik-ti", "label": "Teknik & TI", "count": 1},
-                  {"id": "manajemen", "label": "Manajemen", "count": 2},
-                  {"id": "sosial-hi", "label": "Sosial & Humaniora", "count": 1},
-                  {"id": "kesehatan", "label": "Kesehatan", "count": 2}
+                  {"id": "all", "label": "Semua", "count": 12},
+                  {"id": "teknik-ti", "label": "Teknik & TI", "count": 3},
+                  {"id": "manajemen", "label": "Manajemen", "count": 3},
+                  {"id": "sosial-hi", "label": "Sosial & Humaniora", "count": 2},
+                  {"id": "kesehatan", "label": "Kesehatan", "count": 4}
                 ]
               }

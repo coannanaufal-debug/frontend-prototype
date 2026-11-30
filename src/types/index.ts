@@ -1,6 +1,13 @@
 // src/types/index.ts
 
-export type Source = 'Scopus' | 'Sinta' | 'DOAJ' | 'Google Scholar'
+export type Source =
+  | 'Scopus'
+  | 'Sinta'
+  | 'DOAJ'
+  | 'Google Scholar'
+  | 'Crossref'
+  | 'Europe PMC'
+  | 'arXiv'
 
 export interface Paper {
   id: string

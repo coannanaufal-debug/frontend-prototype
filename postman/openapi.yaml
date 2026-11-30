@@ -115,7 +115,7 @@ paths:
                         citations: 142
                         publisher: IEEE
                     meta:
-                      total: 6
+                      total: 12
                       page: 1
                       limit: 2
                       sourceStatus:
@@ -123,13 +123,16 @@ paths:
                         Sinta: ok
                         DOAJ: ok
                         Google Scholar: ok
+                        Crossref: ok
+                        Europe PMC: ok
+                        arXiv: ok
                       warnings: []
                 upstreamDown:
                   summary: 'Partial results with warnings (x-mock-scenario: upstream-down)'
                   value:
                     data: []
                     meta:
-                      total: 5
+                      total: 11
                       page: 1
                       limit: 20
                       sourceStatus:
@@ -137,6 +140,9 @@ paths:
                         Sinta: ok
                         DOAJ: ok
                         Google Scholar: down
+                        Crossref: ok
+                        Europe PMC: ok
+                        arXiv: ok
                       warnings:
                         - 'Scopus upstream unavailable; results are partial'
                         - 'Google Scholar upstream unavailable; results are partial'
@@ -221,19 +227,28 @@ paths:
                 data:
                   - id: all
                     label: Semua Sumber
-                    count: 6
+                    count: 12
                   - id: Scopus
                     label: Scopus
                     count: 3
                   - id: Sinta
                     label: Sinta
-                    count: 2
+                    count: 5
                   - id: DOAJ
                     label: DOAJ
-                    count: 5
+                    count: 6
                   - id: Google Scholar
                     label: Google Scholar
-                    count: 1
+                    count: 3
+                  - id: Crossref
+                    label: Crossref
+                    count: 6
+                  - id: Europe PMC
+                    label: Europe PMC
+                    count: 2
+                  - id: arXiv
+                    label: arXiv
+                    count: 2
         '502':
           description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
           content:
@@ -259,19 +274,19 @@ paths:
                 data:
                   - id: all
                     label: Semua
-                    count: 6
+                    count: 12
                   - id: teknik-ti
                     label: Teknik & TI
-                    count: 1
+                    count: 3
                   - id: manajemen
                     label: Manajemen
-                    count: 2
+                    count: 3
                   - id: sosial-hi
                     label: Sosial & Humaniora
-                    count: 1
+                    count: 2
                   - id: kesehatan
                     label: Kesehatan
-                    count: 2
+                    count: 4
         '502':
           description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
           content:
@@ -289,6 +304,9 @@ components:
         - Sinta
         - DOAJ
         - Google Scholar
+        - Crossref
+        - Europe PMC
+        - arXiv
       description: Upstream source identifier.
     SourceFilter:
       type: string
@@ -298,6 +316,9 @@ components:
         - Sinta
         - DOAJ
         - Google Scholar
+        - Crossref
+        - Europe PMC
+        - arXiv
       description: Source filter value; 'all' means no source filter.
     Category:
       type: string
@@ -420,6 +441,9 @@ components:
             Sinta: ok
             DOAJ: ok
             Google Scholar: ok
+            Crossref: ok
+            Europe PMC: ok
+            arXiv: ok
         warnings:
           type: array
           items:
