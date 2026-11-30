@@ -1,0 +1,476 @@
+openapi: 3.1.0
+info:
+  title: Jurnal Rak Aggregation API
+  version: 1.0.0
+  description: |-
+    Contract for the Jurnal Rak paper aggregation backend. The response shapes
+    mirror src/types/index.ts (Paper, Source, Category, SourceMeta, CategoryMeta).
+    Source-of-truth for this document is the local collection at
+    postman/collection.yaml; keep the two in sync when the contract changes.
+servers:
+  - url: http://localhost:3000
+    description: Local development server (override with the baseUrl variable)
+tags:
+  - name: Papers
+  - name: Metadata
+paths:
+  /api/papers:
+    get:
+      tags:
+        - Papers
+      operationId: listPapers
+      summary: List aggregated papers
+      description: |-
+        Returns a paginated, filtered list. `sourceStatus` reports the health of
+        each upstream source; `warnings` explains partial results. A request with
+        the `x-mock-scenario: upstream-down` header simulates partial upstream
+        failure and `all-down` simulates a total outage (502).
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Free-text search over title, authors, abstract, journal and DOI.
+          schema:
+            type: string
+          example: deep learning
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Category'
+          example: teknik-ti
+        - name: source
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/SourceFilter'
+          example: Scopus
+        - name: openAccess
+          in: query
+          required: false
+          description: String boolean; 'true' or 'false'.
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          example: 'true'
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: x-mock-scenario
+          in: header
+          required: false
+          description: Mock-only. One of default, upstream-down, all-down.
+          schema:
+            type: string
+            enum:
+              - default
+              - upstream-down
+              - all-down
+      responses:
+        '200':
+          description: Paginated paper list. May be partial when a source is down.
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperListResponse'
+              examples:
+                default:
+                  summary: Default list (page 1, limit 2)
+                  value:
+                    data:
+                      - id: p1
+                        title: 'Deep Learning-Based Intrusion Detection System for IoT Networks: A Survey'
+                        authors:
+                          - Ahmad Fauzi
+                          - Rini Setiawati
+                          - Budi Santoso
+                        year: 2026
+                        journal: IEEE Access
+                        doi: 10.1109/ACCESS.2026.1234567
+                        category: teknik-ti
+                        sources:
+                          - Scopus
+                          - DOAJ
+                        openAccess: true
+                        abstract: 'This paper surveys recent advances in deep learning methods applied to intrusion detection in Internet of Things (IoT) environments. We analyze 120 papers published between 2022 and 2026, categorizing methods by architecture type, dataset, and performance metrics. Results indicate that transformer-based models outperform CNN-LSTM hybrids in detecting zero-day attacks with an average F1-score of 0.94.'
+                        citations: 142
+                        publisher: IEEE
+                    meta:
+                      total: 6
+                      page: 1
+                      limit: 2
+                      sourceStatus:
+                        Scopus: ok
+                        Sinta: ok
+                        DOAJ: ok
+                        Google Scholar: ok
+                      warnings: []
+                upstreamDown:
+                  summary: 'Partial results with warnings (x-mock-scenario: upstream-down)'
+                  value:
+                    data: []
+                    meta:
+                      total: 5
+                      page: 1
+                      limit: 20
+                      sourceStatus:
+                        Scopus: down
+                        Sinta: ok
+                        DOAJ: ok
+                        Google Scholar: down
+                      warnings:
+                        - 'Scopus upstream unavailable; results are partial'
+                        - 'Google Scholar upstream unavailable; results are partial'
+        '502':
+          description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: All upstream sources are unavailable
+  /api/papers/{id}:
+    get:
+      tags:
+        - Papers
+      operationId: getPaperById
+      summary: Get one paper by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Paper identifier, e.g. p1.
+          schema:
+            type: string
+          example: p1
+      responses:
+        '200':
+          description: The requested paper.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperDetailResponse'
+              example:
+                data:
+                  id: p1
+                  title: 'Deep Learning-Based Intrusion Detection System for IoT Networks: A Survey'
+                  authors:
+                    - Ahmad Fauzi
+                    - Rini Setiawati
+                    - Budi Santoso
+                  year: 2026
+                  journal: IEEE Access
+                  doi: 10.1109/ACCESS.2026.1234567
+                  category: teknik-ti
+                  sources:
+                    - Scopus
+                    - DOAJ
+                  openAccess: true
+                  abstract: 'This paper surveys recent advances in deep learning methods applied to intrusion detection in Internet of Things (IoT) environments. We analyze 120 papers published between 2022 and 2026, categorizing methods by architecture type, dataset, and performance metrics. Results indicate that transformer-based models outperform CNN-LSTM hybrids in detecting zero-day attacks with an average F1-score of 0.94.'
+                  citations: 142
+                  publisher: IEEE
+        '404':
+          description: No paper with that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: Paper not found
+        '502':
+          description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: All upstream sources are unavailable
+  /api/sources:
+    get:
+      tags:
+        - Metadata
+      operationId: listSources
+      summary: List source metadata and counts
+      responses:
+        '200':
+          description: Source metadata, including the 'all' aggregate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceListResponse'
+              example:
+                data:
+                  - id: all
+                    label: Semua Sumber
+                    count: 6
+                  - id: Scopus
+                    label: Scopus
+                    count: 3
+                  - id: Sinta
+                    label: Sinta
+                    count: 2
+                  - id: DOAJ
+                    label: DOAJ
+                    count: 5
+                  - id: Google Scholar
+                    label: Google Scholar
+                    count: 1
+        '502':
+          description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: All upstream sources are unavailable
+  /api/categories:
+    get:
+      tags:
+        - Metadata
+      operationId: listCategories
+      summary: List category metadata and counts
+      responses:
+        '200':
+          description: Category metadata, including the 'all' aggregate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryListResponse'
+              example:
+                data:
+                  - id: all
+                    label: Semua
+                    count: 6
+                  - id: teknik-ti
+                    label: Teknik & TI
+                    count: 1
+                  - id: manajemen
+                    label: Manajemen
+                    count: 2
+                  - id: sosial-hi
+                    label: Sosial & Humaniora
+                    count: 1
+                  - id: kesehatan
+                    label: Kesehatan
+                    count: 2
+        '502':
+          description: 'Every upstream source is unavailable (x-mock-scenario: all-down).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: All upstream sources are unavailable
+components:
+  schemas:
+    Source:
+      type: string
+      enum:
+        - Scopus
+        - Sinta
+        - DOAJ
+        - Google Scholar
+      description: Upstream source identifier.
+    SourceFilter:
+      type: string
+      enum:
+        - all
+        - Scopus
+        - Sinta
+        - DOAJ
+        - Google Scholar
+      description: Source filter value; 'all' means no source filter.
+    Category:
+      type: string
+      enum:
+        - all
+        - teknik-ti
+        - manajemen
+        - sosial-hi
+        - kesehatan
+      description: Category filter/metadata identifier; 'all' is the aggregate.
+    Paper:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - authors
+        - year
+        - journal
+        - doi
+        - category
+        - sources
+        - openAccess
+        - abstract
+        - citations
+        - publisher
+      properties:
+        id:
+          type: string
+          description: Stable paper identifier, e.g. p1.
+        title:
+          type: string
+        authors:
+          type: array
+          items:
+            type: string
+        year:
+          type: integer
+        journal:
+          type: string
+        doi:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+        openAccess:
+          type: boolean
+        abstract:
+          type: string
+        citations:
+          type: integer
+          minimum: 0
+        publisher:
+          type: string
+    SourceMeta:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - label
+        - count
+      properties:
+        id:
+          $ref: '#/components/schemas/SourceFilter'
+        label:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+    CategoryMeta:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - label
+        - count
+      properties:
+        id:
+          $ref: '#/components/schemas/Category'
+        label:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+    ListMeta:
+      type: object
+      additionalProperties: false
+      required:
+        - total
+        - page
+        - limit
+        - sourceStatus
+        - warnings
+      properties:
+        total:
+          type: integer
+          minimum: 0
+          description: Number of matching records before pagination.
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        sourceStatus:
+          type: object
+          description: Health of each upstream source.
+          additionalProperties:
+            type: string
+            enum:
+              - ok
+              - degraded
+              - down
+          example:
+            Scopus: ok
+            Sinta: ok
+            DOAJ: ok
+            Google Scholar: ok
+        warnings:
+          type: array
+          items:
+            type: string
+          description: Empty when every upstream succeeded; explains partial results otherwise.
+    PaperListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Paper'
+        meta:
+          $ref: '#/components/schemas/ListMeta'
+    PaperDetailResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Paper'
+    SourceListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceMeta'
+    CategoryListResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryMeta'
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: string

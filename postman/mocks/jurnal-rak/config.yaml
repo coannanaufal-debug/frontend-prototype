@@ -1,0 +1,15 @@
+version: 1
+id: f841f1c5-1335-4735-93a4-2979551f6b9b
+name: Jurnal Rak Aggregation API Mock
+slug: jurnal-rak-aggregation
+protocol: http
+port: 4500
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true
+  - name: upstream-down
+    path: ./default.js
+  - name: all-down
+    path: ./default.js

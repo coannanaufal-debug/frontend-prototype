@@ -1,0 +1,378 @@
+# Jurnal Rak Aggregation API — Postman v3 contract (single-file form).
+# Requests use v3 http-request shapes; scripts are afterResponse assertions and
+# saved examples carry the documented success and error responses.
+# baseUrl defaults to http://localhost:3000; override with postman/environments/local.yaml.
+$kind: collection
+name: Jurnal Rak Aggregation API
+description: |-
+  Contract for the Jurnal Rak paper aggregation backend. Paper/Source/Category
+  shapes mirror src/types/index.ts and postman/openapi.yaml. Every list response
+  carries pagination metadata plus per-source health and warnings; partial
+  upstream failure is a 200 with warnings, total failure is a 502.
+variables:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+requests:
+  - $kind: http-request
+    name: List papers
+    order: 1000
+    method: GET
+    url: '{{baseUrl}}/api/papers?q=&category=&source=&openAccess=&page=1&limit=20'
+    description: |-
+      Paginated, filtered paper list. Filters: q (free text), category, source,
+      openAccess ('true'/'false'), page, limit. Mock scenarios via x-mock-scenario.
+    queryParams:
+      - key: q
+        value: ''
+        description: Free-text search over title, authors, abstract, journal and DOI
+      - key: category
+        value: ''
+        description: One of all, teknik-ti, manajemen, sosial-hi, kesehatan
+      - key: source
+        value: ''
+        description: One of all, Scopus, Sinta, DOAJ, Google Scholar
+      - key: openAccess
+        value: ''
+        description: "String boolean: 'true' or 'false'"
+      - key: page
+        value: '1'
+      - key: limit
+        value: '20'
+    scripts:
+      - type: afterResponse
+        language: text/javascript
+        code: |-
+          pm.test('status is 200', () => pm.response.to.have.status(200));
+          pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));
+          const body = pm.response.json();
+          pm.test('data is an array of complete papers', () => {
+            pm.expect(body.data).to.be.an('array');
+            body.data.forEach((paper) => {
+              pm.expect(paper).to.have.all.keys(
+                'id', 'title', 'authors', 'year', 'journal', 'doi', 'category',
+                'sources', 'openAccess', 'abstract', 'citations', 'publisher'
+              );
+              pm.expect(paper.id).to.be.a('string');
+              pm.expect(paper.authors).to.be.an('array');
+              pm.expect(paper.sources).to.be.an('array');
+              pm.expect(paper.year).to.be.a('number');
+              pm.expect(paper.openAccess).to.be.a('boolean');
+            });
+          });
+          pm.test('meta has pagination, source health and warnings', () => {
+            pm.expect(body.meta).to.have.all.keys('total', 'page', 'limit', 'sourceStatus', 'warnings');
+            pm.expect(body.meta.total).to.be.a('number');
+            pm.expect(body.meta.page).to.be.a('number');
+            pm.expect(body.meta.limit).to.be.a('number');
+            pm.expect(body.meta.sourceStatus).to.be.an('object');
+            pm.expect(body.meta.warnings).to.be.an('array');
+          });
+          pm.test('page size never exceeds limit', () => pm.expect(body.data.length).to.be.at.most(body.meta.limit));
+    examples:
+      - $kind: http-example
+        name: 200 OK
+        order: 1000
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/papers?q=&category=&source=&openAccess=&page=1&limit=1'
+        response:
+          statusCode: 200
+          statusText: OK
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {
+                "data": [
+                  {
+                    "id": "p1",
+                    "title": "Deep Learning-Based Intrusion Detection System for IoT Networks: A Survey",
+                    "authors": ["Ahmad Fauzi", "Rini Setiawati", "Budi Santoso"],
+                    "year": 2026,
+                    "journal": "IEEE Access",
+                    "doi": "10.1109/ACCESS.2026.1234567",
+                    "category": "teknik-ti",
+                    "sources": ["Scopus", "DOAJ"],
+                    "openAccess": true,
+                    "abstract": "This paper surveys recent advances in deep learning methods applied to intrusion detection in Internet of Things (IoT) environments. We analyze 120 papers published between 2022 and 2026, categorizing methods by architecture type, dataset, and performance metrics. Results indicate that transformer-based models outperform CNN-LSTM hybrids in detecting zero-day attacks with an average F1-score of 0.94.",
+                    "citations": 142,
+                    "publisher": "IEEE"
+                  }
+                ],
+                "meta": {
+                  "total": 6,
+                  "page": 1,
+                  "limit": 1,
+                  "sourceStatus": {
+                    "Scopus": "ok",
+                    "Sinta": "ok",
+                    "DOAJ": "ok",
+                    "Google Scholar": "ok"
+                  },
+                  "warnings": []
+                }
+              }
+      - $kind: http-example
+        name: 200 OK - upstream down (partial)
+        order: 1100
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/papers?q=&category=sosial-hi&source=&openAccess=&page=1&limit=20'
+          headers:
+            - key: x-mock-scenario
+              value: upstream-down
+        response:
+          statusCode: 200
+          statusText: OK
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {
+                "data": [],
+                "meta": {
+                  "total": 0,
+                  "page": 1,
+                  "limit": 20,
+                  "sourceStatus": {
+                    "Scopus": "down",
+                    "Sinta": "ok",
+                    "DOAJ": "ok",
+                    "Google Scholar": "down"
+                  },
+                  "warnings": [
+                    "Scopus upstream unavailable; results are partial",
+                    "Google Scholar upstream unavailable; results are partial"
+                  ]
+                }
+              }
+      - $kind: http-example
+        name: 502 all upstreams down
+        order: 1200
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/papers?q=&category=&source=&openAccess=&page=1&limit=20'
+          headers:
+            - key: x-mock-scenario
+              value: all-down
+        response:
+          statusCode: 502
+          statusText: Bad Gateway
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {"error": "All upstream sources are unavailable"}
+
+  - $kind: http-request
+    name: Get paper by id
+    order: 2000
+    method: GET
+    url: '{{baseUrl}}/api/papers/:id'
+    description: Returns one Paper by id, or an ErrorResponse when the id is unknown.
+    pathVariables:
+      - key: id
+        value: p1
+    scripts:
+      - type: afterResponse
+        language: text/javascript
+        code: |-
+          pm.test('status is 200', () => pm.response.to.have.status(200));
+          const body = pm.response.json();
+          pm.test('data is one complete paper', () => {
+            pm.expect(body).to.have.all.keys('data');
+            pm.expect(body.data).to.have.all.keys(
+              'id', 'title', 'authors', 'year', 'journal', 'doi', 'category',
+              'sources', 'openAccess', 'abstract', 'citations', 'publisher'
+            );
+            pm.expect(body.data.id).to.be.a('string');
+            pm.expect(body.data.authors).to.be.an('array');
+            pm.expect(body.data.sources).to.be.an('array');
+          });
+    examples:
+      - $kind: http-example
+        name: 200 OK
+        order: 1000
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/papers/p1'
+        response:
+          statusCode: 200
+          statusText: OK
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {
+                "data": {
+                  "id": "p1",
+                  "title": "Deep Learning-Based Intrusion Detection System for IoT Networks: A Survey",
+                  "authors": ["Ahmad Fauzi", "Rini Setiawati", "Budi Santoso"],
+                  "year": 2026,
+                  "journal": "IEEE Access",
+                  "doi": "10.1109/ACCESS.2026.1234567",
+                  "category": "teknik-ti",
+                  "sources": ["Scopus", "DOAJ"],
+                  "openAccess": true,
+                  "abstract": "This paper surveys recent advances in deep learning methods applied to intrusion detection in Internet of Things (IoT) environments. We analyze 120 papers published between 2022 and 2026, categorizing methods by architecture type, dataset, and performance metrics. Results indicate that transformer-based models outperform CNN-LSTM hybrids in detecting zero-day attacks with an average F1-score of 0.94.",
+                  "citations": 142,
+                  "publisher": "IEEE"
+                }
+              }
+      - $kind: http-example
+        name: 404 Not Found
+        order: 1100
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/papers/does-not-exist'
+          pathVariables:
+            - key: id
+              value: does-not-exist
+        response:
+          statusCode: 404
+          statusText: Not Found
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {"error": "Paper not found"}
+
+  - $kind: http-request
+    name: Get missing paper
+    order: 2100
+    method: GET
+    url: '{{baseUrl}}/api/papers/does-not-exist'
+    description: Executable 404 case for an unknown paper id.
+    scripts:
+      - type: afterResponse
+        language: text/javascript
+        code: |-
+          pm.test('status is 404', () => pm.response.to.have.status(404));
+          const body = pm.response.json();
+          pm.test('error is a string', () => {
+            pm.expect(body).to.have.all.keys('error');
+            pm.expect(body.error).to.be.a('string');
+          });
+    examples:
+      - $kind: http-example
+        name: 404 Not Found
+        order: 1000
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/papers/does-not-exist'
+        response:
+          statusCode: 404
+          statusText: Not Found
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {"error": "Paper not found"}
+
+  - $kind: http-request
+    name: List sources
+    order: 3000
+    method: GET
+    url: '{{baseUrl}}/api/sources'
+    description: Source metadata including the 'all' aggregate and per-source counts.
+    scripts:
+      - type: afterResponse
+        language: text/javascript
+        code: |-
+          pm.test('status is 200', () => pm.response.to.have.status(200));
+          const body = pm.response.json();
+          pm.test('data is SourceMeta[]', () => {
+            pm.expect(body).to.have.all.keys('data');
+            pm.expect(body.data).to.be.an('array');
+            body.data.forEach((source) => {
+              pm.expect(source).to.have.all.keys('id', 'label', 'count');
+              pm.expect(source.id).to.be.oneOf(['all', 'Scopus', 'Sinta', 'DOAJ', 'Google Scholar']);
+              pm.expect(source.label).to.be.a('string');
+              pm.expect(source.count).to.be.a('number');
+            });
+          });
+    examples:
+      - $kind: http-example
+        name: 200 OK
+        order: 1000
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/sources'
+        response:
+          statusCode: 200
+          statusText: OK
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {
+                "data": [
+                  {"id": "all", "label": "Semua Sumber", "count": 6},
+                  {"id": "Scopus", "label": "Scopus", "count": 3},
+                  {"id": "Sinta", "label": "Sinta", "count": 2},
+                  {"id": "DOAJ", "label": "DOAJ", "count": 5},
+                  {"id": "Google Scholar", "label": "Google Scholar", "count": 1}
+                ]
+              }
+
+  - $kind: http-request
+    name: List categories
+    order: 4000
+    method: GET
+    url: '{{baseUrl}}/api/categories'
+    description: Category metadata including the 'all' aggregate and per-category counts.
+    scripts:
+      - type: afterResponse
+        language: text/javascript
+        code: |-
+          pm.test('status is 200', () => pm.response.to.have.status(200));
+          const body = pm.response.json();
+          pm.test('data is CategoryMeta[]', () => {
+            pm.expect(body).to.have.all.keys('data');
+            pm.expect(body.data).to.be.an('array');
+            body.data.forEach((category) => {
+              pm.expect(category).to.have.all.keys('id', 'label', 'count');
+              pm.expect(category.id).to.be.oneOf(['all', 'teknik-ti', 'manajemen', 'sosial-hi', 'kesehatan']);
+              pm.expect(category.label).to.be.a('string');
+              pm.expect(category.count).to.be.a('number');
+            });
+          });
+    examples:
+      - $kind: http-example
+        name: 200 OK
+        order: 1000
+        request:
+          method: GET
+          url: 'http://localhost:3000/api/categories'
+        response:
+          statusCode: 200
+          statusText: OK
+          headers:
+            - key: Content-Type
+              value: application/json
+          body:
+            type: json
+            content: |-
+              {
+                "data": [
+                  {"id": "all", "label": "Semua", "count": 6},
+                  {"id": "teknik-ti", "label": "Teknik & TI", "count": 1},
+                  {"id": "manajemen", "label": "Manajemen", "count": 2},
+                  {"id": "sosial-hi", "label": "Sosial & Humaniora", "count": 1},
+                  {"id": "kesehatan", "label": "Kesehatan", "count": 2}
+                ]
+              }

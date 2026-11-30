@@ -14,6 +14,7 @@ import AISummaryDrawer from '../components/AISummaryDrawer'
 import SaveToFolderModal from '../components/SaveToFolderModal'
 import { MOCK_PAPERS, CATEGORIES, SOURCES } from '../data/mockPapers'
 import { MOCK_FOLDERS } from '../data/mockFolders'
+import { usePapers } from '../hooks/usePapers'
 import { Paper, Category, Source, ReadingFolder } from '../types'
 
 export default function Home() {
@@ -26,6 +27,15 @@ export default function Home() {
   const [activePaper, setActivePaper] = useState<Paper | null>(null)
   const [folders, setFolders] = useState<ReadingFolder[]>(MOCK_FOLDERS)
   const [activeFolder, setActiveFolder] = useState<string | null>(null)
+
+  const { papers, meta, loading, usingFallback, degraded } = usePapers({
+    query,
+    category: activeCategory,
+    source: activeSource,
+    openAccess: openAccessOnly,
+    page: 1,
+    limit: 20,
+  })
 
   const [detailOpen, setDetailOpen] = useState(false)
   const [citationOpen, setCitationOpen] = useState(false)
@@ -41,13 +51,33 @@ export default function Home() {
       ? router.query.paper[0]
       : null
 
+  // Open a deep-linked paper once per id. The ref keeps the modal from being
+  // reopened every time the papers list refreshes, while still resolving ids
+  // that only exist in the aggregation response.
+  const handledLinkedPaperId = useRef<string | null>(null)
+
   useEffect(() => {
     if (!router.isReady || !linkedPaperId) return
-    const paper = MOCK_PAPERS.find((item) => item.id === linkedPaperId)
+    if (handledLinkedPaperId.current === linkedPaperId) return
+    const paper =
+      papers.find((item) => item.id === linkedPaperId) ??
+      MOCK_PAPERS.find((item) => item.id === linkedPaperId)
     if (!paper) return
+    handledLinkedPaperId.current = linkedPaperId
     setActivePaper(paper)
     setDetailOpen(true)
-  }, [router.isReady, linkedPaperId])
+  }, [router.isReady, linkedPaperId, papers])
+
+  // If the selected paper arrives later from the API, swap in the fresh record
+  // without touching any open/closed modal state.
+  useEffect(() => {
+    setActivePaper((prev) => {
+      if (!prev) return prev
+      const fresh = papers.find((item) => item.id === prev.id)
+      if (!fresh || fresh === prev) return prev
+      return fresh
+    })
+  }, [papers])
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -84,38 +114,43 @@ export default function Home() {
   }, [])
 
   const filteredPapers = useMemo(() => {
-    let result = MOCK_PAPERS
+    let result = papers
 
+    // Folder membership is client-only, so it always needs applying.
     if (activeFolder) {
       const folder = folders.find((f) => f.id === activeFolder)
       if (folder) result = result.filter((p) => folder.paperIds.includes(p.id))
     }
 
-    if (activeCategory !== 'all') {
-      result = result.filter((p) => p.category === activeCategory)
-    }
+    // The API already applied these filters when it served live data. Re-apply
+    // them only for the local fallback so results are never filtered twice.
+    if (usingFallback) {
+      if (activeCategory !== 'all') {
+        result = result.filter((p) => p.category === activeCategory)
+      }
 
-    if (activeSource !== 'all') {
-      result = result.filter((p) => p.sources.includes(activeSource))
-    }
+      if (activeSource !== 'all') {
+        result = result.filter((p) => p.sources.includes(activeSource))
+      }
 
-    if (openAccessOnly) {
-      result = result.filter((p) => p.openAccess)
-    }
+      if (openAccessOnly) {
+        result = result.filter((p) => p.openAccess)
+      }
 
-    if (query.trim()) {
-      const q = query.toLowerCase()
-      result = result.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.authors.some((a) => a.toLowerCase().includes(q)) ||
-          p.abstract.toLowerCase().includes(q) ||
-          p.journal.toLowerCase().includes(q)
-      )
+      if (query.trim()) {
+        const q = query.toLowerCase()
+        result = result.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.authors.some((a) => a.toLowerCase().includes(q)) ||
+            p.abstract.toLowerCase().includes(q) ||
+            p.journal.toLowerCase().includes(q)
+        )
+      }
     }
 
     return result
-  }, [query, activeCategory, activeSource, openAccessOnly, activeFolder, folders])
+  }, [papers, usingFallback, query, activeCategory, activeSource, openAccessOnly, activeFolder, folders])
 
   const handleCreateFolder = (name: string) => {
     const newFolder: ReadingFolder = {
@@ -156,7 +191,15 @@ export default function Home() {
     ? 'Hasil Pencarian'
     : 'Populer Minggu Ini'
 
-  const latestPapers = MOCK_PAPERS.filter((p) => p.year === 2026).slice(0, 3)
+  const latestPapers = papers.filter((p) => p.year === 2026).slice(0, 3)
+
+  const feedStatus = loading
+    ? 'Memuat jurnal dari sumber agregasi…'
+    : usingFallback
+    ? 'Sumber agregasi tidak tersedia — menampilkan data lokal.'
+    : degraded && meta
+    ? `Data sebagian tersedia — ${meta.warnings[0] ?? 'sebagian sumber tidak merespons'}`
+    : null
 
   return (
     <div className="flex h-dvh overflow-hidden bg-slate-50">
@@ -213,6 +256,12 @@ export default function Home() {
             </span>
           </div>
 
+          {feedStatus && (
+            <p className="mb-3 text-[11px] text-slate-400 sm:text-xs" role="status" aria-live="polite">
+              {feedStatus}
+            </p>
+          )}
+
           <div className="space-y-3 max-w-4xl">
             {filteredPapers.map((paper) => (
               <PaperCard
@@ -220,7 +269,9 @@ export default function Home() {
                 paper={paper}
                 onSelect={setActivePaper}
                 onAddToFolder={(id) => {
-                  setActivePaper(MOCK_PAPERS.find((p) => p.id === id) ?? null)
+                  setActivePaper(
+                    papers.find((p) => p.id === id) ?? MOCK_PAPERS.find((p) => p.id === id) ?? null
+                  )
                   setSaveModalOpen(true)
                 }}
                 isActive={activePaper?.id === paper.id}

@@ -1,6 +1,6 @@
 # Jurnal Rak — Journal Aggregator Prototype
 
-Prototype UI untuk platform agregator jurnal dari Scopus, Sinta, DOAJ, Google Scholar, dan jurnal akses terbuka.
+Prototype agregator jurnal dari Scopus, Sinta, DOAJ, Google Scholar, dan jurnal akses terbuka, lengkap dengan design system FigCraft, hero Web3D, dan API agregasi.
 
 ## Live Demo
 
@@ -10,28 +10,49 @@ Prototype UI untuk platform agregator jurnal dari Scopus, Sinta, DOAJ, Google Sc
 ## Sumber Desain
 
 - File FigCraft: `jurnal-rak.figcraft` (3 pages: Design System, Landing, Workspace).
-- Token, aset fallback, dan preview: `figcraft-assets/` (disalin juga ke `public/figcraft-assets/` untuk dipakai runtime).
-- Aksen utama: amber `#F5C542`, deep accent `#A34A07`, ink `#17150F`, cream `#F7F2E7`.
-- Prototype FigCraft memakai smartAnimate + custom spring `stiffness 300, damping 20` sebagai spesifikasi Motion.
+- Token, aset fallback, dan preview: `figcraft-assets/` (disalin juga ke `public/figcraft-assets/` untuk runtime).
+- Aksen: amber `#F5C542`, deep accent `#A34A07`, ink `#17150F`, cream `#F7F2E7`.
+- Prototype FigCraft: smartAnimate + spring `stiffness 300, damping 20`.
+
+## Backend & API
+
+Kontrak dulu, implementasi kemudian. Artefak lokal ada di `postman/`:
+
+- `postman/openapi.yaml` — spesifikasi OpenAPI 3.1.
+- `postman/collection.yaml` — collection dengan example dan assertion.
+- `postman/mocks/jurnal-rak/` — mock CLI untuk skenario `default`, `upstream-down`, `all-down`.
+- `src/server/schemas/paper.ts` — Zod schema yang dipakai server dan cocok dengan OpenAPI.
+
+Endpoint:
+
+- `GET /api/papers?q=&category=&source=&openAccess=&page=&limit=` → `{data, meta}`.
+- `GET /api/papers/:id` → `{data: Paper}` atau 404.
+- `GET /api/sources` → `{data: SourceMeta[]}`.
+- `GET /api/categories` → `{data: CategoryMeta[]}`.
+
+Perilaku agregasi:
+
+- DOAJ v4: live, tanpa API key, `pageSize` maks 50.
+- OpenAlex: live, opsional `OPENALEX_API_KEY`; dipetakan ke label UI `Google Scholar`.
+- Scopus/Sinta/Google Scholar: adapter stub, mengembalikan status `down` sampai ada kredensial.
+- Satu sumber gagal tetap `200` dengan `meta.warnings`; semua gagal → `502`.
+- Dedupe by DOI, cache query 60 detik, dan cache detail via Drizzle/Neon atau in-memory TTL.
+
+`DATABASE_URL` opsional. Tanpa env, cache memakai `Map` TTL 1 jam. Salin `.env.example` ke `.env.local` untuk mengisi kredensial.
 
 ## Web3D & Motion
 
-- Hero memakai satu canvas React Three Fiber dengan kartu jurnal 3D interaktif, pointer parallax, dan kamera yang mengikuti scroll.
-- Scroll authority: GSAP ScrollTrigger menulis progress ke ref; `useFrame` hanya me-lerp objek Three.
-- Fallback statis FigCraft dipakai saat `prefers-reduced-motion`, WebGL tidak tersedia, atau canvas belum siap.
-- Canvas lazy-loaded, `dpr` dibatasi, tanpa shadow, dijeda saat offscreen, dan resource di-dispose saat unmount.
-- Motion dipakai untuk drawer, modal, toast, pill filter, dan spring UI lainnya.
+- Hero memakai satu canvas React Three Fiber dengan kartu jurnal 3D interaktif, pointer parallax, dan kamera scroll-linked.
+- GSAP ScrollTrigger adalah authority untuk scroll; `useFrame` hanya me-lerp objek Three.
+- Fallback statis FigCraft dipakai saat `prefers-reduced-motion`, WebGL gagal, atau canvas belum siap.
+- Canvas lazy-loaded, `dpr` dibatasi, tanpa shadow, dijeda saat offscreen, resource di-dispose saat unmount.
 - Shortcut: `Ctrl/Cmd + K` fokus search, `Esc` tutup overlay.
 
 ## Fitur Prototype
 
-- Pencarian multi-sumber: Scopus, Sinta, DOAJ, Google Scholar.
-- Filter kategori, sumber, dan Open Access.
-- Folder & reading list.
-- Citation tools: APA, IEEE, Chicago, Harvard, unduh `.BIB`.
-- AI summary panel (mock).
-- TTS mock untuk abstrak.
-- 3-pane workspace dan dark mode.
+- Pencarian & filter multi-sumber (live + fallback).
+- Folder & reading list, citation tools, AI summary mock, TTS mock.
+- 3-pane workspace, dark mode, mobile drawer, toast, deep link `?paper=`.
 
 ## Menjalankan Lokal
 
@@ -43,9 +64,15 @@ npm run dev
 
 Buka http://localhost:3000
 
-## Deploy
+Mock API lokal:
 
-Project sudah terhubung ke Vercel. Untuk deploy ulang:
+```bash
+postman mock run ./postman/mocks/jurnal-rak
+```
+
+Lalu arahkan `baseUrl` ke `http://localhost:4500`.
+
+## Deploy
 
 ```bash
 npx vercel --prod

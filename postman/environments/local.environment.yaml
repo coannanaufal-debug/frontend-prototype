@@ -1,0 +1,5 @@
+name: local
+values:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+    description: Base URL of the local Jurnal Rak aggregation backend (or the local mock).
